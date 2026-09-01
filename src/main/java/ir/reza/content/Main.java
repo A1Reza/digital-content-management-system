@@ -15,6 +15,7 @@ import ir.reza.content.repository.ContentRepository;
 import java.util.List;
 
 public class Main {
+    //REZA_ASADIPOUR_HW24_Maktab146
 
     public static void main(String[] args) {
 
@@ -28,6 +29,7 @@ public class Main {
         // ==================================================
 
         System.out.println("\n[1] Initializing Repository...");
+        System.out.println("----------------------------------------------");
 
         ContentRepository repository =
                 new ContentRepository();
@@ -40,7 +42,7 @@ public class Main {
         // ==================================================
 
         System.out.println("\n[2] Creating Content...");
-
+        System.out.println("----------------------------------------------");
 
         Article article = new Article(
                 "Introduction to Java",
@@ -63,24 +65,24 @@ public class Main {
                 "Reza"
         );
 
-
-        // Set view counts for Recommendation Strategy
-
         article.setViewCount(150);
-
         video.setViewCount(500);
-
         podcast.setViewCount(300);
 
+        System.out.println(
+                "Article created: "
+                        + article.getTitle()
+        );
 
-        System.out.println("Article created: "
-                + article.getTitle());
+        System.out.println(
+                "Video created: "
+                        + video.getTitle()
+        );
 
-        System.out.println("Video created: "
-                + video.getTitle());
-
-        System.out.println("Podcast created: "
-                + podcast.getTitle());
+        System.out.println(
+                "Podcast created: "
+                        + podcast.getTitle()
+        );
 
 
         // ==================================================
@@ -88,19 +90,42 @@ public class Main {
         // ==================================================
 
         System.out.println("\n[3] Persisting Content...");
+        System.out.println("----------------------------------------------");
 
         repository.save(article);
         repository.save(video);
         repository.save(podcast);
 
-        System.out.println("All content persisted successfully.");
+        System.out.println(
+                "All content persisted successfully."
+        );
 
 
         // ==================================================
-        // 4. Polymorphic Query
+        // 4. Find Content By ID
         // ==================================================
 
-        System.out.println("\n[4] Polymorphic Query");
+        System.out.println("\n[4] Find Content By ID");
+        System.out.println("----------------------------------------------");
+
+        Content foundContent =
+                repository.findById(article.getId())
+                        .orElseThrow();
+
+        System.out.println(
+                foundContent.getClass().getSimpleName()
+                        + " -> "
+                        + foundContent.getTitle()
+                        + " | ID: "
+                        + foundContent.getId()
+        );
+
+
+        // ==================================================
+        // 5. Polymorphic Query
+        // ==================================================
+
+        System.out.println("\n[5] Polymorphic Query");
         System.out.println("----------------------------------------------");
 
         List<Content> contents =
@@ -121,10 +146,13 @@ public class Main {
 
 
         // ==================================================
-        // 5. Recommendation - Newest Content
+        // 6. Recommendation - Newest Content
         // ==================================================
 
-        System.out.println("\n[5] Recommendation - Newest Content");
+        System.out.println(
+                "\n[6] Recommendation - Newest Content"
+        );
+
         System.out.println("----------------------------------------------");
 
         RecommendationService recommendationService =
@@ -148,10 +176,13 @@ public class Main {
 
 
         // ==================================================
-        // 6. Change Strategy at Runtime
+        // 7. Change Recommendation Strategy
         // ==================================================
 
-        System.out.println("\n[6] Changing Recommendation Strategy...");
+        System.out.println(
+                "\n[7] Changing Recommendation Strategy..."
+        );
+
         System.out.println("----------------------------------------------");
 
         recommendationService.setStrategy(
@@ -161,8 +192,9 @@ public class Main {
         List<Content> mostViewedContents =
                 recommendationService.recommend(contents);
 
-
-        System.out.println("Recommendation strategy changed to Most Viewed.");
+        System.out.println(
+                "Recommendation strategy changed to Most Viewed."
+        );
 
         for (Content content : mostViewedContents) {
 
@@ -177,22 +209,22 @@ public class Main {
 
 
         // ==================================================
-        // 7. Command Pattern - Publish + Undo
+        // 8. Command Pattern - Publish + Undo
         // ==================================================
 
-        System.out.println("\n[7] Command Pattern - Publish / Undo");
-        System.out.println("----------------------------------------------");
+        System.out.println(
+                "\n[8] Command Pattern - Publish / Undo"
+        );
 
+        System.out.println("----------------------------------------------");
 
         CommandInvoker invoker =
                 new CommandInvoker();
-
 
         System.out.println(
                 "Before Publish: "
                         + article.getStatus()
         );
-
 
         PublishCommand publishCommand =
                 new PublishCommand(article);
@@ -201,15 +233,16 @@ public class Main {
 
         invoker.execute();
 
+        repository.update(article);
 
         System.out.println(
                 "After Publish: "
                         + article.getStatus()
         );
 
-
         invoker.undo();
 
+        repository.update(article);
 
         System.out.println(
                 "After Undo: "
@@ -218,18 +251,19 @@ public class Main {
 
 
         // ==================================================
-        // 8. Command Pattern - Update Title + Undo
+        // 9. Command Pattern - Update Title + Undo
         // ==================================================
 
-        System.out.println("\n[8] Command Pattern - Update Title / Undo");
-        System.out.println("----------------------------------------------");
+        System.out.println(
+                "\n[9] Command Pattern - Update Title / Undo"
+        );
 
+        System.out.println("----------------------------------------------");
 
         System.out.println(
                 "Before Title Update: "
                         + article.getTitle()
         );
-
 
         UpdateTitleCommand updateTitleCommand =
                 new UpdateTitleCommand(
@@ -241,15 +275,16 @@ public class Main {
 
         invoker.execute();
 
+        repository.update(article);
 
         System.out.println(
                 "After Title Update: "
                         + article.getTitle()
         );
 
-
         invoker.undo();
 
+        repository.update(article);
 
         System.out.println(
                 "After Title Undo: "
@@ -258,12 +293,14 @@ public class Main {
 
 
         // ==================================================
-        // 9. State Pattern - Complete Lifecycle
+        // 10. State Pattern - Complete Lifecycle
         // ==================================================
 
-        System.out.println("\n[9] Content Lifecycle - State Pattern");
-        System.out.println("----------------------------------------------");
+        System.out.println(
+                "\n[10] Content Lifecycle - State Pattern"
+        );
 
+        System.out.println("----------------------------------------------");
 
         Article lifecycleArticle =
                 new Article(
@@ -272,7 +309,6 @@ public class Main {
                         2000,
                         "Programming"
                 );
-
 
         System.out.println(
                 "Initial State: "
@@ -311,7 +347,7 @@ public class Main {
 
 
         // ==================================================
-        // 10. Final Result
+        // Final
         // ==================================================
 
         System.out.println("\n==============================================");
