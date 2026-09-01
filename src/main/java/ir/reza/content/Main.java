@@ -5,212 +5,317 @@ import ir.reza.content.command.PublishCommand;
 import ir.reza.content.command.UpdateTitleCommand;
 import ir.reza.content.entity.Article;
 import ir.reza.content.entity.Content;
+import ir.reza.content.entity.Podcast;
+import ir.reza.content.entity.Video;
+import ir.reza.content.recommendation.MostViewedContentStrategy;
+import ir.reza.content.recommendation.NewestContentStrategy;
+import ir.reza.content.recommendation.RecommendationService;
 import ir.reza.content.repository.ContentRepository;
+
+import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        // =========================
-        // Repository
-        // =========================
+        System.out.println("==============================================");
+        System.out.println("   DIGITAL CONTENT MANAGEMENT SYSTEM");
+        System.out.println("==============================================");
+
+
+        // ==================================================
+        // 1. Repository Initialization
+        // ==================================================
+
+        System.out.println("\n[1] Initializing Repository...");
 
         ContentRepository repository =
                 new ContentRepository();
 
+        System.out.println("Repository initialized successfully.");
 
-        // =========================
-        // Create Content
-        // =========================
 
-        Content article = new Article(
+        // ==================================================
+        // 2. Create Content
+        // ==================================================
+
+        System.out.println("\n[2] Creating Content...");
+
+
+        Article article = new Article(
                 "Introduction to Java",
                 10,
                 1500,
                 "Technology"
         );
 
+        Video video = new Video(
+                "Hibernate Tutorial",
+                45,
+                "1080p",
+                "MP4"
+        );
 
-        // =========================
-        // Persist Content
-        // =========================
+        Podcast podcast = new Podcast(
+                "Java Podcast",
+                60,
+                320,
+                "Reza"
+        );
+
+
+        // Set view counts for Recommendation Strategy
+
+        article.setViewCount(150);
+
+        video.setViewCount(500);
+
+        podcast.setViewCount(300);
+
+
+        System.out.println("Article created: "
+                + article.getTitle());
+
+        System.out.println("Video created: "
+                + video.getTitle());
+
+        System.out.println("Podcast created: "
+                + podcast.getTitle());
+
+
+        // ==================================================
+        // 3. Persist Content
+        // ==================================================
+
+        System.out.println("\n[3] Persisting Content...");
 
         repository.save(article);
+        repository.save(video);
+        repository.save(podcast);
 
-        System.out.println(
-                "=== Content Created ==="
-        );
-
-        System.out.println(
-                "Title: " + article.getTitle()
-        );
-
-        System.out.println(
-                "Status: " + article.getStatus()
-        );
+        System.out.println("All content persisted successfully.");
 
 
-        // =========================
-        // State Pattern
-        // =========================
+        // ==================================================
+        // 4. Polymorphic Query
+        // ==================================================
 
-        System.out.println(
-                "\n=== State Pattern ==="
-        );
+        System.out.println("\n[4] Polymorphic Query");
+        System.out.println("----------------------------------------------");
 
+        List<Content> contents =
+                repository.findAll();
 
-        // Draft -> Review
+        for (Content content : contents) {
 
-        System.out.println(
-                "Initial State: "
-                        + article.getStatus()
-        );
-
-        article.submitForReview();
-
-        System.out.println(
-                "After Submit: "
-                        + article.getStatus()
-        );
-
-
-        // Review -> Published
-
-        article.approve();
-
-        System.out.println(
-                "After Approve: "
-                        + article.getStatus()
-        );
+            System.out.println(
+                    content.getClass().getSimpleName()
+                            + " -> "
+                            + content.getTitle()
+                            + " | Views: "
+                            + content.getViewCount()
+                            + " | Status: "
+                            + content.getStatus()
+            );
+        }
 
 
-        // Published -> Archived
+        // ==================================================
+        // 5. Recommendation - Newest Content
+        // ==================================================
 
-        article.archive();
+        System.out.println("\n[5] Recommendation - Newest Content");
+        System.out.println("----------------------------------------------");
 
-        System.out.println(
-                "After Archive: "
-                        + article.getStatus()
-        );
-
-
-        // =========================
-        // Load Content From Database
-        // =========================
-
-        System.out.println(
-                "\n=== State After Loading From Database ==="
-        );
-
-        Content loadedContent =
-                repository.findById(article.getId())
-                        .orElseThrow();
-
-        System.out.println(
-                "Title: "
-                        + loadedContent.getTitle()
-        );
-
-        System.out.println(
-                "Status: "
-                        + loadedContent.getStatus()
-        );
-
-        System.out.println(
-                "State: "
-                        + loadedContent.getState()
-                        .getClass()
-                        .getSimpleName()
-        );
-
-
-        // =========================
-        // Command Pattern
-        // =========================
-
-        System.out.println(
-                "\n=== Command Pattern ==="
-        );
-
-
-        // Create a new content
-        // for Command testing
-
-        Content commandArticle =
-                new Article(
-                        "Java Design Patterns",
-                        20,
-                        2500,
-                        "Technology"
+        RecommendationService recommendationService =
+                new RecommendationService(
+                        new NewestContentStrategy()
                 );
 
+        List<Content> newestContents =
+                recommendationService.recommend(contents);
 
-        // =========================
-        // Command Invoker
-        // =========================
+        for (Content content : newestContents) {
+
+            System.out.println(
+                    content.getClass().getSimpleName()
+                            + " -> "
+                            + content.getTitle()
+                            + " | Created At: "
+                            + content.getCreatedAt()
+            );
+        }
+
+
+        // ==================================================
+        // 6. Change Strategy at Runtime
+        // ==================================================
+
+        System.out.println("\n[6] Changing Recommendation Strategy...");
+        System.out.println("----------------------------------------------");
+
+        recommendationService.setStrategy(
+                new MostViewedContentStrategy()
+        );
+
+        List<Content> mostViewedContents =
+                recommendationService.recommend(contents);
+
+
+        System.out.println("Recommendation strategy changed to Most Viewed.");
+
+        for (Content content : mostViewedContents) {
+
+            System.out.println(
+                    content.getClass().getSimpleName()
+                            + " -> "
+                            + content.getTitle()
+                            + " | Views: "
+                            + content.getViewCount()
+            );
+        }
+
+
+        // ==================================================
+        // 7. Command Pattern - Publish + Undo
+        // ==================================================
+
+        System.out.println("\n[7] Command Pattern - Publish / Undo");
+        System.out.println("----------------------------------------------");
+
 
         CommandInvoker invoker =
                 new CommandInvoker();
 
 
-        // =========================
-        // Publish Command
-        // =========================
+        System.out.println(
+                "Before Publish: "
+                        + article.getStatus()
+        );
+
 
         PublishCommand publishCommand =
-                new PublishCommand(commandArticle);
+                new PublishCommand(article);
 
         invoker.setCommand(publishCommand);
 
-        System.out.println(
-                "Before Publish: "
-                        + commandArticle.getStatus()
-        );
-
         invoker.execute();
+
 
         System.out.println(
                 "After Publish: "
-                        + commandArticle.getStatus()
+                        + article.getStatus()
         );
+
 
         invoker.undo();
 
+
         System.out.println(
                 "After Undo: "
-                        + commandArticle.getStatus()
+                        + article.getStatus()
         );
 
 
-        // =========================
-        // Update Title Command
-        // =========================
+        // ==================================================
+        // 8. Command Pattern - Update Title + Undo
+        // ==================================================
+
+        System.out.println("\n[8] Command Pattern - Update Title / Undo");
+        System.out.println("----------------------------------------------");
+
+
+        System.out.println(
+                "Before Title Update: "
+                        + article.getTitle()
+        );
+
 
         UpdateTitleCommand updateTitleCommand =
                 new UpdateTitleCommand(
-                        commandArticle,
-                        "Advanced Java Design Patterns"
+                        article,
+                        "Advanced Java"
                 );
 
         invoker.setCommand(updateTitleCommand);
 
-        System.out.println(
-                "\nBefore Title Update: "
-                        + commandArticle.getTitle()
-        );
-
         invoker.execute();
+
 
         System.out.println(
                 "After Title Update: "
-                        + commandArticle.getTitle()
+                        + article.getTitle()
         );
+
 
         invoker.undo();
 
+
         System.out.println(
                 "After Title Undo: "
-                        + commandArticle.getTitle()
+                        + article.getTitle()
         );
+
+
+        // ==================================================
+        // 9. State Pattern - Complete Lifecycle
+        // ==================================================
+
+        System.out.println("\n[9] Content Lifecycle - State Pattern");
+        System.out.println("----------------------------------------------");
+
+
+        Article lifecycleArticle =
+                new Article(
+                        "State Pattern in Java",
+                        15,
+                        2000,
+                        "Programming"
+                );
+
+
+        System.out.println(
+                "Initial State: "
+                        + lifecycleArticle.getStatus()
+        );
+
+
+        // Draft -> Review
+
+        lifecycleArticle.submitForReview();
+
+        System.out.println(
+                "After Submit For Review: "
+                        + lifecycleArticle.getStatus()
+        );
+
+
+        // Review -> Published
+
+        lifecycleArticle.approve();
+
+        System.out.println(
+                "After Approval: "
+                        + lifecycleArticle.getStatus()
+        );
+
+
+        // Published -> Archived
+
+        lifecycleArticle.archive();
+
+        System.out.println(
+                "After Archive: "
+                        + lifecycleArticle.getStatus()
+        );
+
+
+        // ==================================================
+        // 10. Final Result
+        // ==================================================
+
+        System.out.println("\n==============================================");
+        System.out.println("   APPLICATION EXECUTION COMPLETED");
+        System.out.println("==============================================");
     }
 }
