@@ -14,12 +14,14 @@ public class ContentRepository {
         this.hibernateUtil = HibernateUtil.getInstance();
     }
 
+
     public void save(Content content) {
 
         hibernateUtil.executeInTransaction(entityManager -> {
             entityManager.persist(content);
         });
     }
+
 
     public Optional<Content> findById(Long id) {
 
@@ -30,6 +32,7 @@ public class ContentRepository {
         );
     }
 
+
     public List<Content> findAll() {
 
         return hibernateUtil.execute(entityManager ->
@@ -38,5 +41,25 @@ public class ContentRepository {
                         Content.class
                 ).getResultList()
         );
+    }
+
+
+    public void update(Content content) {
+
+        hibernateUtil.executeInTransaction(entityManager -> {
+            entityManager.merge(content);
+        });
+    }
+
+
+    public void delete(Content content) {
+
+        hibernateUtil.executeInTransaction(entityManager -> {
+
+            Content managedContent =
+                    entityManager.merge(content);
+
+            entityManager.remove(managedContent);
+        });
     }
 }
