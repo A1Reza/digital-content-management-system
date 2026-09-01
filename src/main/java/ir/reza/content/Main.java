@@ -2,10 +2,14 @@ package ir.reza.content;
 
 import ir.reza.content.entity.Article;
 import ir.reza.content.entity.Content;
+import ir.reza.content.repository.ContentRepository;
 
 public class Main {
 
     public static void main(String[] args) {
+
+        ContentRepository repository =
+                new ContentRepository();
 
         // =========================
         // Create Content
@@ -18,8 +22,16 @@ public class Main {
                 "Technology"
         );
 
-        System.out.println("Initial State: "
-                + article.getStatus());
+        // =========================
+        // Persist Content
+        // =========================
+
+        repository.save(article);
+
+        System.out.println(
+                "Initial State: "
+                        + article.getStatus()
+        );
 
 
         // =========================
@@ -28,8 +40,10 @@ public class Main {
 
         article.submitForReview();
 
-        System.out.println("After Submit: "
-                + article.getStatus());
+        System.out.println(
+                "After Submit: "
+                        + article.getStatus()
+        );
 
 
         // =========================
@@ -38,8 +52,10 @@ public class Main {
 
         article.approve();
 
-        System.out.println("After Approve: "
-                + article.getStatus());
+        System.out.println(
+                "After Approve: "
+                        + article.getStatus()
+        );
 
 
         // =========================
@@ -48,7 +64,39 @@ public class Main {
 
         article.archive();
 
-        System.out.println("After Archive: "
-                + article.getStatus());
+        System.out.println(
+                "After Archive: "
+                        + article.getStatus()
+        );
+
+
+        // =========================
+        // Load From Database
+        // =========================
+
+        System.out.println(
+                "\n=== State After Loading From Database ==="
+        );
+
+        Content loadedContent =
+                repository.findById(article.getId())
+                        .orElseThrow();
+
+        System.out.println(
+                "Title: "
+                        + loadedContent.getTitle()
+        );
+
+        System.out.println(
+                "Status: "
+                        + loadedContent.getStatus()
+        );
+
+        System.out.println(
+                "State: "
+                        + loadedContent.getState()
+                        .getClass()
+                        .getSimpleName()
+        );
     }
 }
