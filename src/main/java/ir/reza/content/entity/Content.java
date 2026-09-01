@@ -3,6 +3,9 @@ package ir.reza.content.entity;
 import ir.reza.content.state.ContentState;
 import ir.reza.content.state.DraftState;
 import jakarta.persistence.*;
+import ir.reza.content.state.ReviewState;
+import ir.reza.content.state.PublishedState;
+import ir.reza.content.state.ArchivedState;
 
 @Entity
 @Table(name = "content")
@@ -57,6 +60,29 @@ public abstract class Content extends BaseEntity {
 
         this.status = status;
         this.state = state;
+    }
+
+    @PostLoad
+    private void initializeState() {
+
+        switch (status) {
+
+            case DRAFT:
+                state = new DraftState();
+                break;
+
+            case REVIEW:
+                state = new ReviewState();
+                break;
+
+            case PUBLISHED:
+                state = new PublishedState();
+                break;
+
+            case ARCHIVED:
+                state = new ArchivedState();
+                break;
+        }
     }
 
     public String getTitle() {
