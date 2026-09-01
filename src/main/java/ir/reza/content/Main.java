@@ -1,5 +1,8 @@
 package ir.reza.content;
 
+import ir.reza.content.command.CommandInvoker;
+import ir.reza.content.command.PublishCommand;
+import ir.reza.content.command.UpdateTitleCommand;
 import ir.reza.content.entity.Article;
 import ir.reza.content.entity.Content;
 import ir.reza.content.repository.ContentRepository;
@@ -8,8 +11,13 @@ public class Main {
 
     public static void main(String[] args) {
 
+        // =========================
+        // Repository
+        // =========================
+
         ContentRepository repository =
                 new ContentRepository();
+
 
         // =========================
         // Create Content
@@ -22,6 +30,7 @@ public class Main {
                 "Technology"
         );
 
+
         // =========================
         // Persist Content
         // =========================
@@ -29,14 +38,33 @@ public class Main {
         repository.save(article);
 
         System.out.println(
-                "Initial State: "
-                        + article.getStatus()
+                "=== Content Created ==="
+        );
+
+        System.out.println(
+                "Title: " + article.getTitle()
+        );
+
+        System.out.println(
+                "Status: " + article.getStatus()
         );
 
 
         // =========================
-        // Draft -> Review
+        // State Pattern
         // =========================
+
+        System.out.println(
+                "\n=== State Pattern ==="
+        );
+
+
+        // Draft -> Review
+
+        System.out.println(
+                "Initial State: "
+                        + article.getStatus()
+        );
 
         article.submitForReview();
 
@@ -46,9 +74,7 @@ public class Main {
         );
 
 
-        // =========================
         // Review -> Published
-        // =========================
 
         article.approve();
 
@@ -58,9 +84,7 @@ public class Main {
         );
 
 
-        // =========================
         // Published -> Archived
-        // =========================
 
         article.archive();
 
@@ -71,7 +95,7 @@ public class Main {
 
 
         // =========================
-        // Load From Database
+        // Load Content From Database
         // =========================
 
         System.out.println(
@@ -97,6 +121,96 @@ public class Main {
                         + loadedContent.getState()
                         .getClass()
                         .getSimpleName()
+        );
+
+
+        // =========================
+        // Command Pattern
+        // =========================
+
+        System.out.println(
+                "\n=== Command Pattern ==="
+        );
+
+
+        // Create a new content
+        // for Command testing
+
+        Content commandArticle =
+                new Article(
+                        "Java Design Patterns",
+                        20,
+                        2500,
+                        "Technology"
+                );
+
+
+        // =========================
+        // Command Invoker
+        // =========================
+
+        CommandInvoker invoker =
+                new CommandInvoker();
+
+
+        // =========================
+        // Publish Command
+        // =========================
+
+        PublishCommand publishCommand =
+                new PublishCommand(commandArticle);
+
+        invoker.setCommand(publishCommand);
+
+        System.out.println(
+                "Before Publish: "
+                        + commandArticle.getStatus()
+        );
+
+        invoker.execute();
+
+        System.out.println(
+                "After Publish: "
+                        + commandArticle.getStatus()
+        );
+
+        invoker.undo();
+
+        System.out.println(
+                "After Undo: "
+                        + commandArticle.getStatus()
+        );
+
+
+        // =========================
+        // Update Title Command
+        // =========================
+
+        UpdateTitleCommand updateTitleCommand =
+                new UpdateTitleCommand(
+                        commandArticle,
+                        "Advanced Java Design Patterns"
+                );
+
+        invoker.setCommand(updateTitleCommand);
+
+        System.out.println(
+                "\nBefore Title Update: "
+                        + commandArticle.getTitle()
+        );
+
+        invoker.execute();
+
+        System.out.println(
+                "After Title Update: "
+                        + commandArticle.getTitle()
+        );
+
+        invoker.undo();
+
+        System.out.println(
+                "After Title Undo: "
+                        + commandArticle.getTitle()
         );
     }
 }
