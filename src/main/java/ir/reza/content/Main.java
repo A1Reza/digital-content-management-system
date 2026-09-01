@@ -4,7 +4,7 @@ import ir.reza.content.entity.Article;
 import ir.reza.content.entity.Content;
 import ir.reza.content.entity.Podcast;
 import ir.reza.content.entity.Video;
-import jakarta.persistence.*;
+import ir.reza.content.util.HibernateUtil;
 
 import java.util.List;
 
@@ -12,18 +12,10 @@ public class Main {
 
     public static void main(String[] args) {
 
-        EntityManagerFactory emf =
-                Persistence.createEntityManagerFactory(
-                        "digital-content-unit"
-                );
+        HibernateUtil hibernateUtil =
+                HibernateUtil.getInstance();
 
-        EntityManager em = emf.createEntityManager();
-
-        EntityTransaction transaction = em.getTransaction();
-
-        try {
-
-            transaction.begin();
+        hibernateUtil.executeInTransaction(entityManager -> {
 
             Article article = new Article(
                     "Introduction to Java",
@@ -46,38 +38,27 @@ public class Main {
                     "Reza"
             );
 
-            em.persist(article);
-            em.persist(video);
-            em.persist(podcast);
+            entityManager.persist(article);
+            entityManager.persist(video);
+            entityManager.persist(podcast);
+        });
 
-            transaction.commit();
+        List<Content> contents =
+                hibernateUtil.execute(entityManager ->
+                        entityManager
+                                .createQuery(
+                                        "SELECT c FROM Content c",
+                                        Content.class
+                                )
+                                .getResultList()
+                );
 
-            List<Content> contents =
-                    em.createQuery(
-                            "SELECT c FROM Content c",
-                            Content.class
-                    ).getResultList();
-
-            for (Content content : contents) {
+        contents.forEach(content ->
                 System.out.println(
                         content.getClass().getSimpleName()
                                 + " -> "
                                 + content.getTitle()
-                );
-            }
-
-        } catch (Exception e) {
-
-            if (transaction.isActive()) {
-                transaction.rollback();
-            }
-
-            e.printStackTrace();
-
-        } finally {
-
-            em.close();
-            emf.close();
-        }
+                )
+        );
     }
 }
