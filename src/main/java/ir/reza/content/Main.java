@@ -4,6 +4,9 @@ import ir.reza.content.entity.Article;
 import ir.reza.content.entity.Content;
 import ir.reza.content.entity.Podcast;
 import ir.reza.content.entity.Video;
+import ir.reza.content.recommendation.MostViewedContentStrategy;
+import ir.reza.content.recommendation.NewestContentStrategy;
+import ir.reza.content.recommendation.RecommendationService;
 import ir.reza.content.repository.ContentRepository;
 
 import java.util.List;
@@ -16,12 +19,19 @@ public class Main {
         ContentRepository repository =
                 new ContentRepository();
 
+        // =========================
+        // Create Content
+        // =========================
+
         Article article = new Article(
                 "Introduction to Java",
                 10,
                 1500,
                 "Technology"
         );
+
+        article.setViewCount(100);
+
 
         Video video = new Video(
                 "Hibernate Tutorial",
@@ -30,6 +40,9 @@ public class Main {
                 "MP4"
         );
 
+        video.setViewCount(1000);
+
+
         Podcast podcast = new Podcast(
                 "Java Podcast",
                 60,
@@ -37,18 +50,22 @@ public class Main {
                 "Reza"
         );
 
-        // Create
+        podcast.setViewCount(500);
+
+
+        // =========================
+        // Persist Content
+        // =========================
+
         repository.save(article);
         repository.save(video);
         repository.save(podcast);
 
-        System.out.println("\n=== Created Content ===");
 
-        System.out.println(article.getId());
-        System.out.println(video.getId());
-        System.out.println(podcast.getId());
+        // =========================
+        // Find By ID
+        // =========================
 
-        // Find by ID
         System.out.println("\n=== Find By ID ===");
 
         Optional<Content> found =
@@ -62,7 +79,11 @@ public class Main {
                 )
         );
 
-        // Polymorphic query
+
+        // =========================
+        // Polymorphic Query
+        // =========================
+
         System.out.println("\n=== All Content ===");
 
         List<Content> contents =
@@ -75,5 +96,58 @@ public class Main {
                                 + content.getTitle()
                 )
         );
+
+
+        // =========================
+        // Recommendation
+        // =========================
+
+        RecommendationService recommendationService =
+                new RecommendationService(
+                        new NewestContentStrategy()
+                );
+
+
+        System.out.println(
+                "\n=== Recommended: Newest ==="
+        );
+
+        recommendationService
+                .recommend(contents)
+                .forEach(content ->
+                        System.out.println(
+                                content.getClass()
+                                        .getSimpleName()
+                                        + " -> "
+                                        + content.getTitle()
+                        )
+                );
+
+
+        // =========================
+        // Change Strategy
+        // =========================
+
+        recommendationService.setStrategy(
+                new MostViewedContentStrategy()
+        );
+
+
+        System.out.println(
+                "\n=== Recommended: Most Viewed ==="
+        );
+
+        recommendationService
+                .recommend(contents)
+                .forEach(content ->
+                        System.out.println(
+                                content.getClass()
+                                        .getSimpleName()
+                                        + " -> "
+                                        + content.getTitle()
+                                        + " | Views: "
+                                        + content.getViewCount()
+                        )
+                );
     }
 }
