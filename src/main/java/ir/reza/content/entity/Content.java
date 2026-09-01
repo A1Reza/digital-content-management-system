@@ -1,5 +1,7 @@
 package ir.reza.content.entity;
 
+import ir.reza.content.state.ContentState;
+import ir.reza.content.state.DraftState;
 import jakarta.persistence.*;
 
 @Entity
@@ -20,6 +22,9 @@ public abstract class Content extends BaseEntity {
     @Column(nullable = false)
     private ContentStatus status;
 
+    @Transient
+    private ContentState state;
+
     protected Content() {
     }
 
@@ -27,6 +32,31 @@ public abstract class Content extends BaseEntity {
         this.title = title;
         this.duration = duration;
         this.status = ContentStatus.DRAFT;
+        this.state = new DraftState();
+    }
+
+    public void submitForReview() {
+        state.submitForReview(this);
+    }
+
+    public void approve() {
+        state.approve(this);
+    }
+
+    public void reject() {
+        state.reject(this);
+    }
+
+    public void archive() {
+        state.archive(this);
+    }
+
+    public void changeState(
+            ContentStatus status,
+            ContentState state) {
+
+        this.status = status;
+        this.state = state;
     }
 
     public String getTitle() {
@@ -53,7 +83,7 @@ public abstract class Content extends BaseEntity {
         return status;
     }
 
-    public void setStatus(ContentStatus status) {
-        this.status = status;
+    public ContentState getState() {
+        return state;
     }
 }
